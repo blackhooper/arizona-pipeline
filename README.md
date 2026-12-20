@@ -4,7 +4,7 @@ Repo público solo con los flujos de GitHub Actions de la plataforma: en un repo
 
 | Flujo | Cuándo | Qué hace |
 |---|---|---|
-| `actualizar.yml` | día 5 de cada mes y a mano | Corre `pipeline/correr_pasos.py` (todos los pasos de datos y, después, los tiempos de viaje); guarda crudos en `arizona-datos` y publica lo procesado en la página. |
+| `actualizar.yml` | día 5 de cada mes y a mano (opciones: `todo`, `tiempos`, `parcelas`: solo parcelas de Maricopa, Pinal y Pima, año de construcción y teselas, sin tiempos de viaje) | Corre `pipeline/correr_pasos.py` (todos los pasos de datos y, después, los tiempos de viaje); guarda crudos en `arizona-datos` y publica lo procesado en la página. |
 | `terreno.yml` | 1 de septiembre y a mano | Teselas de elevación del USGS 3DEP. |
 | `verificar.yml` | cada 15 minutos y a mano | Corre `pipeline/verificar.py` sobre cada commit nuevo de los PR abiertos y de `main` de la página, y marca el resultado como estado «Verificar (repo público)» del commit. |
 

@@ -13,7 +13,7 @@ on:
         description: "Qué correr a mano"
         type: choice
         default: todo
-        options: [todo, tiempos]
+        options: [todo, tiempos, parcelas]
 
 permissions:
   contents: read
@@ -70,7 +70,7 @@ jobs:
         working-directory: app
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
-        run: python pipeline/correr_pasos.py actualizar
+        run: python pipeline/correr_pasos.py ${{ inputs.solo == 'parcelas' && 'parcelas' || 'actualizar' }}
       - name: Guardar en el repo de datos
         if: always()
         working-directory: datos
@@ -91,7 +91,7 @@ jobs:
   tiempos:
     # tiempos de viaje y alcance: lento (mosaicos de Valhalla y miles de rutas); corre después de todo lo anterior
     needs: actualizar
-    if: ${{ always() && needs.actualizar.result != 'cancelled' }}
+    if: ${{ always() && needs.actualizar.result != 'cancelled' && inputs.solo != 'parcelas' }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
