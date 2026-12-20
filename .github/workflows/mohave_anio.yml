@@ -1,5 +1,5 @@
 # Año de construcción de Mohave: consulta parcela por parcela la API pública del buscador del Assessor (unas 49 h en total).
-# Cada tanda dura unas 5,3 h y guarda su avance en el repo privado de datos; si falta, se vuelve a lanzar sola.
+# Cada tanda dura unas 2 h y guarda su avance en el repo privado de datos; si falta, se vuelve a lanzar sola.
 # Este repo es público a propósito (Actions gratis): no contiene datos ni código del proyecto, solo este flujo. La salida del script se descarta.
 name: Año de construcción Mohave
 
@@ -20,7 +20,7 @@ env:
 jobs:
   tanda:
     runs-on: ubuntu-latest
-    timeout-minutes: 345
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +37,7 @@ jobs:
           python-version: "3.12"
       - name: Consultas
         working-directory: app
-        run: python pipeline/mohave_anio.py --minutos 315 >/dev/null 2>&1 || true
+        run: python pipeline/mohave_anio.py --minutos 120 >/dev/null 2>&1 || true
       - name: Guardar en el repo de datos
         if: always()
         working-directory: datos
