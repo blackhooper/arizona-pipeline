@@ -44,6 +44,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Lectura de PDF (zonificación de Coolidge)
+        run: pip install --quiet pymupdf
       - name: Vencimiento del token
         # GitHub informa en un encabezado cuándo vence el token; si faltan menos de 14 días queda como «revisar» en el panel
         working-directory: app
