@@ -9,7 +9,7 @@ on:
       condado:
         description: Condado
         type: choice
-        options: [apache, lapaz]
+        options: [apache, lapaz, coconino, gila]
         required: true
 
 permissions:
