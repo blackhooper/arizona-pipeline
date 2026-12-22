@@ -9,7 +9,7 @@ on:
       condado:
         description: Condado
         type: choice
-        options: [cochise, greenlee]
+        options: [cochise, graham, greenlee]
         required: true
 
 permissions:
