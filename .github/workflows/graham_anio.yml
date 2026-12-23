@@ -1,0 +1,65 @@
+# Año de construcción de Graham: busca cada parcela en la página pública del Assessor y lee su informe (unas 18.800, ~4 h).
+# Cada tanda dura unas 2 h y guarda su avance en el repo privado de datos; si falta, se vuelve a lanzar sola.
+# Este repo es público a propósito (Actions gratis): no contiene datos ni código del proyecto, solo este flujo. La salida del script se descarta.
+name: Año de construcción Graham
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: graham-anio
+  cancel-in-progress: false
+
+env:
+  DATOS_DIR: ${{ github.workspace }}/datos/fuentes
+
+jobs:
+  tanda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: blackhooper/arizona-datos
+          token: ${{ secrets.PUBLICAR_TOKEN }}
+          path: datos
+      - uses: actions/checkout@v4
+        with:
+          repository: blackhooper/ARIZONA-S-SOFTWARE-
+          token: ${{ secrets.PUBLICAR_TOKEN }}
+          path: app
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Consultas
+        working-directory: app
+        run: python pipeline/graham_anio.py --minutos 120 >/dev/null 2>&1 || true
+      - name: Guardar en el repo de datos
+        if: always()
+        working-directory: datos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fuentes/
+          git diff --cached --quiet || { git commit -q -m "Datos: Graham año de construcción, tanda del $(date -u +%F)"; ok=; for i in 1 2 3 4 5 6 7 8; do if git pull --rebase -X theirs --quiet && git push -q; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5)); done; [ -n "$ok" ]; }
+      - name: Publicar el avance en la página
+        working-directory: app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$DATOS_DIR/estado.json" app/static/estado_datos.json
+          git add app/static/
+          git diff --cached --quiet || { git commit -q -m "Datos: avance Graham publicado [skip ci]"; ok=; for i in 1 2 3 4 5 6 7 8; do if git pull --rebase -X theirs --quiet && git push -q; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5)); done; [ -n "$ok" ]; }
+      - name: Seguir en otra tanda si falta
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # no se relanza si terminó o si la API falló (estado «fallo»): así no se queda en un ciclo
+          if [ ! -f "$DATOS_DIR/graham_anio/completo" ] && ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$DATOS_DIR/estado.json')).get('graham_anio',{}).get('estado')=='fallo' else 1)"; then
+            gh workflow run graham_anio.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
