@@ -109,4 +109,4 @@ jobs:
           done
           cd datos
           git add --sparse fuentes/verificacion 2>/dev/null || true
-          git diff --cached --quiet || { git commit -q -m "Verificación: registros de fallos"; git pull --rebase -X theirs --quiet; git push -q; }
+          git diff --cached --quiet || { git commit -q -m "Verificación: registros de fallos"; ok=; for i in 1 2 3 4 5 6 7 8; do if git pull --rebase -X theirs --quiet && git push -q; then ok=1; break; fi; git rebase --abort 2>/dev/null || true; sleep $((RANDOM % 20 + 5)); done; [ -n "$ok" ]; }
