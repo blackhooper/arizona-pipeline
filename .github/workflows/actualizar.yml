@@ -1,7 +1,7 @@
 # Corre la actualización de datos con el código de un repo privado y guarda el resultado en otro repo privado.
 # Este repo es público a propósito (Actions gratis): no contiene datos ni código del proyecto, solo este flujo.
 # La salida de cada paso se descarta: aquí solo se ve «paso NN/total: ok». Los detalles quedan en el repo privado de datos.
-# Corre el día 5 de cada mes y a mano («Run workflow»). Necesita los secrets PUBLICAR_TOKEN y CENSUS_API_KEY.
+# Corre el día 5 de cada mes y a mano («Run workflow»). Necesita los secrets PUBLICAR_TOKEN, CENSUS_API_KEY y NREL_API_KEY.
 name: Actualizar datos
 
 on:
@@ -13,7 +13,7 @@ on:
         description: "Qué correr a mano"
         type: choice
         default: todo
-        options: [todo, tiempos, parcelas, anio]
+        options: [todo, tiempos, parcelas, anio, cargadores]
 
 permissions:
   contents: read
@@ -72,7 +72,8 @@ jobs:
         working-directory: app
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
-        run: python pipeline/correr_pasos.py ${{ inputs.solo == 'parcelas' && 'parcelas' || inputs.solo == 'anio' && 'anio' || 'actualizar' }}
+          NREL_API_KEY: ${{ secrets.NREL_API_KEY }}
+        run: python pipeline/correr_pasos.py ${{ inputs.solo == 'parcelas' && 'parcelas' || inputs.solo == 'anio' && 'anio' || inputs.solo == 'cargadores' && 'cargadores' || 'actualizar' }}
       - name: Guardar en el repo de datos
         if: always()
         working-directory: datos
@@ -93,7 +94,7 @@ jobs:
   tiempos:
     # tiempos de viaje y alcance: lento (mosaicos de Valhalla y miles de rutas); corre después de todo lo anterior
     needs: actualizar
-    if: ${{ always() && needs.actualizar.result != 'cancelled' && inputs.solo != 'parcelas' && inputs.solo != 'anio' }}
+    if: ${{ always() && needs.actualizar.result != 'cancelled' && inputs.solo != 'parcelas' && inputs.solo != 'anio' && inputs.solo != 'cargadores' }}
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
