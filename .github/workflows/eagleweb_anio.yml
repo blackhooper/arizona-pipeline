@@ -66,6 +66,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # no se relanza si terminó o si la API falló (estado «fallo»): así no se queda en un ciclo
-          if [ ! -f "$DATOS_DIR/${{ inputs.condado }}_anio/completo" ] && ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$DATOS_DIR/estado.json')).get('${{ inputs.condado }}_anio',{}).get('estado')=='fallo' else 1)"; then
+          if [ ! -f "$DATOS_DIR/${{ inputs.condado }}_anio/completo" ] && ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$DATOS_DIR/estado.json')).get('${{ inputs.condado }}_anio',{}).get('estado')=='fallo' or json.load(open('$DATOS_DIR/estado.json')).get('${{ inputs.condado }}_anio',{}).get('detenido') else 1)"; then
             gh workflow run eagleweb_anio.yml --repo "$GITHUB_REPOSITORY" --ref main -f condado=${{ inputs.condado }}
           fi
